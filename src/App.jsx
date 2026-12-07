@@ -85,7 +85,6 @@ function App() {
   // 도서 등록 (POST)
   const handleAddBook = async (formData) => {
     try {
-      const now = new Date().toISOString();
       const newBook = { ...formData, coverImageUrl: ''};
       const saved = await request(BOOKS_URL, 'POST', newBook);
       setBooks([...books, saved]);
@@ -172,7 +171,7 @@ function App() {
       return (
         <div className="status-box status-error">
           <p className="status-title">⚠️ {error}</p>
-          <p>json-server가 켜져 있는지 확인해 주세요.</p>
+          <p>백엔드 서버(8080)가 켜져 있는지 확인해 주세요.</p>
           <button onClick={() => window.location.reload()}>다시 시도</button>
         </div>
       );
