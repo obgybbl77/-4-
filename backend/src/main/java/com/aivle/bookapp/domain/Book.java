@@ -1,10 +1,15 @@
 package com.aivle.bookapp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "books")
@@ -18,31 +23,47 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @NotBlank
+    @Size(max = 50)
+    @Column(nullable = false, length = 50)
     private String title;
 
-    @Column(nullable = false)
+    @NotBlank
+    @Size(max = 30)
+    @Column(nullable = false, length = 30)
     private String author;
 
+    @NotBlank
+    @Size(max = 30)
+    @Column(nullable = false, length = 30)
     private String publisher;
 
+    @NotBlank
+    @Pattern(regexp = "소설|에세이|시|인문|과학|기술/IT|경제/경영|자기개발")
+    @Column(nullable = false)
     private String genre;
 
-    @Column(length = 2000)
+    @Size(max = 500)
+    @Column(columnDefinition = "TEXT")
     private String content;
 
-    @Column(length = 2000)
+    @Size(max = 300)
+    @Column(columnDefinition = "TEXT")
     private String coverPrompt;
 
+    @Size(max = 60)
+    @Column(length = 60)
     private String coverTagline;
-
 
     @Column(columnDefinition = "TEXT")
     private String coverImageUrl;
 
+    // 등록 기본값 false는 Service에서 처리
     private Boolean liked;
 
-    private String createdAt;
+    // 등록 시각은 Service에서 처리
+    private Instant createdAt;
 
-    private String updatedAt;
+    // 수정 시각은 Service에서 처리
+    private Instant updatedAt;
 }
