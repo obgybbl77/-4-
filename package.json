@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:ai": "node server/index.mjs",
+    "dev:backend": "cd backend && gradlew.bat bootRun",
+    "dev:all": "concurrently --kill others --names FRONTEND,AI,BACKEND --prefix-colors cyan,magenta,green \"npm run dev\" \"npm run dev:ai\" \"npm run dev:backend\"",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
@@ -26,6 +29,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "concurrently": "^10.1.0",
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",

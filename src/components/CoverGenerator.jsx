@@ -4,7 +4,7 @@ import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { useEffect, useRef, useState } from "react";
 import { composeBookCover } from "../utils/composeBookCover";
 
-const AI_URL = "http://localhost:3001/api";
+const AI_URL = import.meta.env.VITE_AI_URL || "http://localhost:3001/api";
 
 // 사용자 입력한 API Key — 화면 옮겨 다녀도 유지되도록 메모리에만 보관 (새로고침하면 사라짐)
 let sessionApiKey = "";
