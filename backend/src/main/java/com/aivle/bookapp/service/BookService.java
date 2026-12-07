@@ -65,6 +65,28 @@ public class BookService {
     public Book update(Long id, Book book) {
         Book existingBook = findById(id);
 
+        checkText(book.getTitle(), true, 50, "제목을 입력해주세요", "제목은 50자 이내로 입력해 주세요.");
+
+        checkText(book.getAuthor(), true, 30, "저자를 입력해 주세요. ", "저자는 30자 이내로 입력해 주세요.");
+
+        checkText(book.getPublisher(), true, 30, "출판사를 입력해 주세요. ", "출판사는 30자 이내로 입력해 주세요.");
+
+        checkText(book.getContent(), false, 500, null, "도서내용은 500자 이내로 입력해 주세요.");
+
+        checkText(book.getCoverTagline(), false, 60, null, "표지 한 줄 소개는 60자 이내로 입력해 주세요.");
+
+        checkText(book.getCoverPrompt(), false, 300, null, "표시생성문구는 300자 이내로 입력해 주세요.");
+
+        if (book.getGenre() != null && !GENRES.contains(book.getGenre())){
+            throw new IllegalArgumentException(("장르를 선택해 주세요. "));
+
+        }
+
+
+
+
+
+
         // 도서 정보 및 표지 수정 여부
         boolean updated = false;
 
@@ -127,6 +149,18 @@ public class BookService {
             bookRepository.deleteById(id);
         } else {
             throw new BookNotFoundException(id);
+        }
+    }
+
+    private static final List<String> GENRES=
+            List.of("소설", "에세이", "시","인문","과학", "기술/IT", "경제/경영", "자기개발");
+
+    private void checkText(String value, boolean required, int max, String emptyMag, String maxMsg){
+        if (value==null) return;
+        if (required&&value.isBlank()){
+            throw new IllegalArgumentException((emptyMag));
+        }else if (value.length()>max){
+            throw new IllegalArgumentException(maxMsg);
         }
     }
 
