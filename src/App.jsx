@@ -82,7 +82,7 @@ function App() {
   const handleAddBook = async (formData) => {
     try {
       const now = new Date().toISOString();
-      const newBook = { ...formData, coverImageUrl: '', createdAt: now, updatedAt: now };
+      const newBook = { ...formData, coverImageUrl: ''};
       const saved = await request(BOOKS_URL, 'POST', newBook);
       setBooks([...books, saved]);
       showMessage('도서가 등록되었어요.', 'success');
@@ -106,10 +106,7 @@ function App() {
       return;
     }
     try {
-      const updated = await request(`${BOOKS_URL}/${id}`, 'PATCH', {
-        ...changed,
-        updatedAt: new Date().toISOString(),
-      });
+      const updated = await request(`${BOOKS_URL}/${id}`, 'PATCH', changed);
       setBooks(books.map((b) => (b.id === id ? updated : b)));
       showMessage('도서가 수정되었어요.', 'success');
       goList();
