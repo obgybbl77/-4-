@@ -23,22 +23,22 @@ public class Book {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
+    @NotBlank(message = "제목은 필수입니다. ")
     @Size(max = 50)
     @Column(nullable = false, length = 50)
     private String title;
 
-    @NotBlank
+    @NotBlank(message = "저자를 입력해 주세요.")
     @Size(max = 30)
     @Column(nullable = false, length = 30)
     private String author;
 
-    @NotBlank
+    @NotBlank(message = "출판사를 입력해 주세요.")
     @Size(max = 30)
     @Column(nullable = false, length = 30)
     private String publisher;
 
-    @NotBlank
+    @NotBlank(message = "장르를 선택해주세요. ")
     @Pattern(regexp = "소설|에세이|시|인문|과학|기술/IT|경제/경영|자기개발")
     @Column(nullable = false)
     private String genre;

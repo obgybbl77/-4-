@@ -6,7 +6,7 @@ import BookDetail from './components/BookDetail';
 import BookForm from './components/BookForm';
 import CoverGenerator from './components/CoverGenerator';
  
-const BOOKS_URL = 'http://localhost:3000/books';
+const BOOKS_URL = 'http://localhost:8080/books';
  
 async function request(url, method = 'GET', body) {
   const options = {method};
@@ -16,6 +16,7 @@ async function request(url, method = 'GET', body) {
   }
   const res = await fetch(url, options);
   if (!res.ok) throw new Error(`서버 요청에 실패했어요 ${res.status}`);
+  if (res.status === 204) return null;
   return res.json();
 }
  
