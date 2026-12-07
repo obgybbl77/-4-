@@ -15,7 +15,11 @@ async function request(url, method = 'GET', body) {
     options.body = JSON.stringify(body);
   }
   const res = await fetch(url, options);
-  if (!res.ok) throw new Error(`서버 요청에 실패했어요 ${res.status}`);
+  if (!res.ok) {
+  const data = await res.json().catch(() => null);
+  const message = data && data.message ? data.message : `서버 요청에 실패했어요 ${res.status}`;
+  throw new Error(message);
+}
   if (res.status === 204) return null;
   return res.json();
 }
@@ -89,7 +93,7 @@ function App() {
       goList();
     } catch (err) {
       console.error(err);
-      showMessage('도서 등록에 실패했어요.', 'error');
+      showMessage(err.message, 'error');
     }
   };
  
@@ -115,7 +119,7 @@ function App() {
       goList();
     } catch (err) {
       console.error(err);
-      showMessage('도서 수정에 실패했어요.', 'error');
+      showMessage(err.message, 'error');
     }
   };
  
@@ -129,7 +133,7 @@ function App() {
       goList();
     } catch (err) {
       console.error(err);
-      showMessage('도서 삭제에 실패했어요.', 'error');
+      showMessage(err.message, 'error');
     }
   };
  
@@ -139,7 +143,7 @@ function App() {
       setBooks(books.map((b) => (b.id === book.id ? updated : b)));
     } catch (err) {
       console.error(err);
-      showMessage('즐겨찾기 변경에 실패했어요.', 'error');
+      showMessage(err.message, 'error');
     }
   };
  
