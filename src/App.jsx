@@ -6,7 +6,7 @@ import BookDetail from './components/BookDetail';
 import BookForm from './components/BookForm';
 import CoverGenerator from './components/CoverGenerator';
  
-const BOOKS_URL = 'http://localhost:8080/books';
+const BOOKS_URL = import.meta.env.VITE_BOOKS_URL || 'http://localhost:8080/books';
  
 async function request(url, method = 'GET', body) {
   const options = {method};
