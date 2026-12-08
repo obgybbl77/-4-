@@ -5,9 +5,11 @@ import BookList from './components/BookList';
 import BookDetail from './components/BookDetail';
 import BookForm from './components/BookForm';
 import CoverGenerator from './components/CoverGenerator';
+import TrashList from './components/TrashList';
 import {composeBookCover} from './utils/composeBookCover';
  
 const BOOKS_URL = import.meta.env.VITE_BOOKS_URL || 'http://localhost:8080/books';
+const TRASH_URL = BOOKS_URL.replace(/\/books$/, '/trash');
  
 async function request(url, method = 'GET', body) {
   const options = {method};
@@ -35,13 +37,14 @@ function App() {
   const [selectedBook, setSelectedBook] = useState(null);
   const [message, setMessage] = useState({ text: '', type: '' });
   const [listKey, setListKey] = useState(0);
+  const [trashBooks, setTrashBooks] = useState([]);
  
   const showMessage = (text, type) => {
     setMessage({ text, type });
     setTimeout(() => setMessage({ text: '', type: '' }), 2000);
   };
-
-
+ 
+ 
   // 서버에서 도서 목록 불러오기 (처음 켤 때 + 목록으로 돌아올 때)
   async function loadBooks() {
     try {
@@ -54,11 +57,11 @@ function App() {
       setLoading(false);
     }
   }
-
+ 
   useEffect(() => {
     loadBooks();
   }, []);
-
+ 
   useEffect(() => {
     if (selectedId === null) return;
     async function loadBook() {
@@ -73,7 +76,7 @@ function App() {
     }
     loadBook();
   }, [selectedId]);
-
+ 
   // 화면 이동 함수
   const goList = () => {
     setPage('list');
@@ -86,6 +89,40 @@ function App() {
   const goCreate = () => setPage('create');
   const goEdit = () => setPage('edit');
   const goGenerateCover = () => setPage('generate');
+ 
+  const goTrash = async () => {
+    try {
+      const data = await request(TRASH_URL);
+      setTrashBooks(data);
+      setPage('trash');
+    } catch (err) {
+      console.error(err);
+      showMessage(err.message, 'error');
+    }
+  };
+ 
+  const handleRestore = async (trashId) => {
+    try {
+      await request(`${TRASH_URL}/${trashId}/restore`, 'POST');
+      setTrashBooks(trashBooks.filter((t) => t.id !== trashId));
+      showMessage('도서를 복원했어요.', 'success');
+    } catch (err) {
+      console.error(err);
+      showMessage(err.message, 'error');
+    }
+  };
+ 
+  const handleDeleteForever = async (trashId) => {
+    if (!confirm('영구삭제하면 되돌릴 수 없어요. 삭제할까요?')) return;
+    try {
+      await request(`${TRASH_URL}/${trashId}`, 'DELETE');
+      setTrashBooks(trashBooks.filter((t) => t.id !== trashId));
+      showMessage('도서를 영구삭제했어요.', 'success');
+    } catch (err) {
+      console.error(err);
+      showMessage(err.message, 'error');
+    }
+  };
  
   // 도서 등록 (POST)
   const handleAddBook = async (formData) => {
@@ -105,19 +142,19 @@ function App() {
 const handleUpdateBook = async (id, formData) => {
   // 1. 변경된 필드만 추출
   const changed = {};
-
+ 
   for (const key in formData) {
     if (formData[key] !== (selectedBook[key] ?? '')) {
       changed[key] = formData[key];
     }
   }
-
+ 
   // 2. 변경 사항이 없으면 요청하지 않음
   if (Object.keys(changed).length === 0) {
     alert('바뀐 내용이 없어요.');
     return;
   }
-
+ 
   try {
     // 3. 표지에 표시되는 텍스트 필드
     const coverTextFields = [
@@ -126,29 +163,29 @@ const handleUpdateBook = async (id, formData) => {
       'publisher',
       'coverTagline',
     ];
-
+ 
     // 4. 표지 텍스트 변경 여부 확인
     const isCoverTextChanged = coverTextFields.some(
       (field) => Object.hasOwn(changed, field)
     );
-
+ 
     // 5. 원본 배경 이미지 확인
     const backgroundUrl =
       selectedBook.coverBackgroundUrl;
-
+ 
     // 6. 변경된 도서 정보로 자동 재합성
     if (isCoverTextChanged && backgroundUrl) {
       const updatedBookInfo = {
         ...selectedBook,
         ...changed,
       };
-
+ 
       changed.coverImageUrl = await composeBookCover(
         backgroundUrl,
         updatedBookInfo
       );
     }
-
+ 
     // 7. 도서 정보와 최종 표지를 한 번에 저장
     const updated = await request(
       `${BOOKS_URL}/${id}`,
@@ -158,7 +195,7 @@ const handleUpdateBook = async (id, formData) => {
         updatedAt: new Date().toISOString(),
       }
     );
-
+ 
     // 8. React 상태 갱신
     setBooks((prev) =>
       prev.map((book) =>
@@ -167,9 +204,9 @@ const handleUpdateBook = async (id, formData) => {
           : book
       )
     );
-
+ 
     setSelectedBook(updated);
-
+ 
     showMessage(
       isCoverTextChanged && backgroundUrl
         ? '도서 정보와 표지가 함께 수정되었어요.'
@@ -178,26 +215,26 @@ const handleUpdateBook = async (id, formData) => {
           : '도서가 수정되었어요.',
       'success'
     );
-
+ 
     goList();
-
+ 
   } catch (err) {
     console.error(err);
-
+ 
     showMessage(err.message,
       'error'
     );
   }
 };
-
+ 
  
   // 도서 삭제 (DELETE)
   const handleDeleteBook = async (id) => {
-    if (!confirm('정말 삭제할까요?')) return;
+    if (!confirm('휴지통으로 옮길까요?')) return;
     try {
-      await request(`${BOOKS_URL}/${id}`, 'DELETE');
+      await request(`${TRASH_URL}/books/${id}`, 'POST');
       setBooks(books.filter((b) => b.id !== id));
-      showMessage('도서가 삭제되었어요.', 'success');
+      showMessage('휴지통으로 옮겼어요.', 'success');
       goList();
     } catch (err) {
       console.error(err);
@@ -223,9 +260,9 @@ const handleUpdateBook = async (id, formData) => {
     setSelectedBook(updatedBook);
     goDetail(id);
   };
-
-
-
+ 
+ 
+ 
 // 화면 처리 순서
   const renderContent = () => {
     // 1. 로딩 중
@@ -237,7 +274,7 @@ const handleUpdateBook = async (id, formData) => {
         </div>
       );
     }
-
+ 
     // 2. 서버 에러
     if (error) {
       return (
@@ -248,10 +285,16 @@ const handleUpdateBook = async (id, formData) => {
         </div>
       );
     }
-
+ 
     // 3. 정상 호출 — 기존 화면
     return (
       <>
+        {page === 'list' && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+            <button onClick={goTrash}>🗑 휴지통</button>
+          </div>
+        )}
+ 
         {page === 'list' && (
           <BookList key={listKey} books={books} onSelect={goDetail} onCreate={goCreate} onToggleLike={handleToggleLike} />
         )}
@@ -281,6 +324,15 @@ const handleUpdateBook = async (id, formData) => {
           />
         )}
  
+        {page === 'trash' && (
+          <TrashList
+            items={trashBooks}
+            onRestore={handleRestore}
+            onDeleteForever={handleDeleteForever}
+            onBack={goList}
+          />
+        )}
+ 
         {page === 'generate' && selectedBook && (
           <CoverGenerator
             key={selectedBook.id}
@@ -292,17 +344,17 @@ const handleUpdateBook = async (id, formData) => {
       </>
     );
   };
-
-
+ 
+ 
   return (
     <>
       <Header onCreate={goCreate} onList={goList} />
       {message.text && (
         <p className={`message ${message.type}`}>{message.text}</p>
       )}
-
+ 
       <main>{renderContent()}</main>
-
+ 
     </>
   );
 }
