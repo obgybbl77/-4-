@@ -6,6 +6,7 @@ import com.aivle.bookapp.repository.BookRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -15,17 +16,21 @@ public class BookService {
     private final BookRepository bookRepository;
 
     // 전체 도서 조회
+    @Transactional(readOnly = true)
     public List<Book> findAll() {
         return bookRepository.findAll();
     }
 
+
     // 도서 상세 조회
+    @Transactional(readOnly = true)
     public Book findById(Long id) {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
     // 도서 등록
+    @Transactional
     public Book create(Book book) {
 
         // ID는 서버에서 자동 생성
@@ -62,6 +67,7 @@ public class BookService {
     }
 
     // 도서 부분 수정
+    @Transactional
     public Book update(Long id, Book book) {
         Book existingBook = findById(id);
 
@@ -144,6 +150,7 @@ public class BookService {
     }
 
     // 도서 삭제
+    @Transactional
     public void delete(Long id) {
         if (bookRepository.existsById(id)) {
             bookRepository.deleteById(id);
@@ -164,5 +171,4 @@ public class BookService {
         }
     }
 
-    // 3일차 @Transactional 적용 예정
 }
