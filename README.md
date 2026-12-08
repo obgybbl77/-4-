@@ -1,9 +1,8 @@
-
 # 📚 AI 도서 표지 생성 및 도서 관리 시스템
 
 ## 1. 프로젝트 소개
 
-본 프로젝트는 **KT AIVLE School 2반 7조의 4차 미니프로젝트**로, 도서 관리 기능과 AI 표지 이미지 생성 기능을 결합한 웹 서비스입니다.
+본 프로젝트는 **KT AIVLE School 2반 7조의 5차 미니프로젝트**로, 4차의 도서 관리 화면과 AI 표지 생성 흐름을 이어받고 도서 API를 Spring Boot와 H2로 이전했습니다.
 
 사용자는 도서를 등록·조회·수정·삭제할 수 있으며, OpenAI API를 활용하여 책의 내용과 분위기에 어울리는 표지 이미지를 생성할 수 있습니다.
 
@@ -71,7 +70,8 @@ OpenAI API Key와 이미지 크기를 설정하고,
 | --- | --- |
 | Frontend | React 19, Vite |
 | UI | Material UI (MUI), CSS |
-| 도서 데이터 서버 | json-server 0.17.4 |
+| 도서 API | Spring Boot, Spring MVC, Bean Validation |
+| 데이터 저장 | Spring Data JPA, H2 인메모리 DB |
 | AI API 서버 | Node.js, Express |
 | AI | OpenAI API |
 | 이미지 처리 | HTML Canvas API |
@@ -80,83 +80,47 @@ OpenAI API Key와 이미지 크기를 설정하고,
 
 ## 5. 프로젝트 실행 방법
 
-Node.js와 Git이 설치된 환경에서 실행합니다.
+### 5-1. 준비
 
-### 5-1. 저장소 다운로드 및 의존성 설치
-
-```bash
-git clone https://github.com/obgybbl77/-4-.git
-cd ./-4-
-npm install
-```
-
-이미 저장소를 다운로드한 경우 프로젝트 폴더에서 `npm install`을 실행합니다.
-
-
-### 5-2. OpenAI API Key 설정
-
-AI 표지 생성 화면에서 OpenAI API Key를 직접 입력할 수 있습니다.
-
-**방법 1. 웹 UI에서 입력**
-1. 도서 상세 화면에서 **AI 표지 생성**을 선택합니다.
-2. **OpenAI API Key** 입력창에 API Key를 입력합니다.
-3. 이미지 크기를 선택한 뒤 AI 표지를 생성합니다.
-
-입력한 키는 브라우저 메모리에만 유지되며, 새로고침하면 초기화됩니다.
-
-**방법 2. 서버 환경변수 사용 (선택)**
-
-프로젝트 최상위 폴더에 `.env` 파일을 생성합니다.
-
-```env
-OPENAI_API_KEY=YOUR_OPENAI_API_KEY
-```
-
-웹 UI에서 API Key를 입력하지 않은 경우 서버의 환경변수 값을 사용합니다.
-
-**보안 주의사항**
-- 실제 API Key를 소스코드나 README에 작성하지 않습니다.
-- `.env` 파일은 GitHub에 업로드하지 않습니다.
-- API Key는 공개 저장소에 노출되지 않도록 관리합니다.
-
-
-### 5-3. 도서 데이터 서버 실행 (터미널 1)
-
-```bash
-npx json-server@0.17.4 --watch db.json
-```
-
-실행 주소: http://localhost:3000/books
-
-### 5-4. AI API 서버 실행 (터미널 2)
-
-```bash
-node server/index.mjs
-```
-
-실행 주소: http://localhost:3001
-
-### 5-5. React 개발 서버 실행 (터미널 3)
-
-```bash
-npm run dev
-```
-
-실행 주소: http://localhost:5173/
-
-세 서버를 모두 실행한 상태에서 웹페이지에 접속합니다.
-
-### 5-6. Windows PowerShell 실행 오류 발생 시
-
-PowerShell에서 npm 또는 npx 실행이 차단되는 경우 다음 명령어를 사용할 수 있습니다.
+Node.js 22.12 이상, npm, Git, JDK 17이 필요합니다. 백엔드는 저장소에 포함된 Gradle Wrapper로 실행합니다.
 
 ```powershell
-npm.cmd install
-npx.cmd json-server@0.17.4 --watch db.json
-npm.cmd run dev
+git clone https://github.com/obgybbl77/-4-.git
+cd .\-4-
+npm.cmd ci
+Copy-Item .env.example .env
 ```
 
-AI 서버는 별도 터미널에서 `node server/index.mjs`로 실행합니다.
+이미 저장소가 있다면 프로젝트 루트에서 의존성을 설치하고 기존 `.env` 설정을 사용합니다.
+
+| 환경 변수 | 기본 주소 또는 설정 |
+| --- | --- |
+| `VITE_BOOKS_URL` | `http://localhost:8080/books` |
+| `VITE_AI_URL` | `http://localhost:3001/api` |
+| `OPENAI_API_KEY` | AI 서버에서 사용할 키. 화면에서 직접 입력한다면 비워둡니다. |
+
+화면에서 입력한 키를 우선 사용하고, 입력값이 없으면 AI 서버의 환경 변수를 사용합니다. 키 값은 `.env` 또는 화면에서만 설정합니다. `.env`는 Git에서 제외됩니다.
+
+### 5-2. 개발 서버 실행
+
+Windows에서 프로젝트 루트의 통합 실행 명령을 사용합니다.
+
+```powershell
+npm.cmd run dev:all
+```
+
+서비스별 로그를 확인하려면 서로 다른 터미널에서 개별 실행할 수 있습니다.
+
+| 서비스 | 프로젝트 루트에서 실행 | 접속 주소 |
+| --- | --- | --- |
+| React | `npm.cmd run dev` | [http://localhost:5173](http://localhost:5173) |
+| Spring Boot | `npm.cmd run dev:backend` | [http://localhost:8080/books](http://localhost:8080/books) |
+| Express AI 서버 | `npm.cmd run dev:ai` | `http://localhost:3001/api` |
+
+macOS·Linux에서는 루트에서 `npm run dev`와 `npm run dev:ai`를 각각 실행하고, 백엔드 터미널에서 `cd backend` 후 `bash ./gradlew bootRun`을 실행합니다.
+
+브라우저에서 React 주소를 열어 서비스를 사용합니다. 도서 API 주소에서 도서 목록 JSON이나 `[]`가 보이면 Spring Boot가 응답하는 상태입니다. H2 콘솔은 [http://localhost:8080/h2-console](http://localhost:8080/h2-console)이며 JDBC URL은 `jdbc:h2:mem:bookdb`입니다. 로그인 설정은 [application.yaml](backend/src/main/resources/application.yaml)에서 확인할 수 있습니다. H2는 메모리 DB이므로 백엔드 재시작 시 테스트 데이터가 초기화됩니다.
+
 
 ## 6. AI 표지 생성 사용 방법
 
@@ -180,6 +144,7 @@ AI 서버는 별도 터미널에서 `node server/index.mjs`로 실행합니다.
 
 ```text
 프로젝트/
+├── backend/                  # Spring Boot 도서 API와 H2 설정
 ├── docs/
 │   └── images/                 # README 주요 화면
 ├── public/                     # 정적 리소스
@@ -201,7 +166,8 @@ AI 서버는 별도 터미널에서 `node server/index.mjs`로 실행합니다.
 │   ├── App.css
 │   ├── index.css
 │   └── main.jsx
-├── db.json                     # 도서 데이터
+├── db.json                     # 4차 json-server 데이터 참고용
+├── .env.example                # 개발 환경 변수 예시
 ├── package.json
 ├── vite.config.js
 ├── .gitignore
@@ -214,12 +180,12 @@ AI 서버는 별도 터미널에서 `node server/index.mjs`로 실행합니다.
 
 | 이름 | 담당 업무 | 팀 내 역할 |
 | --- | --- | --- |
-| 정수아 | OpenAI 연동 | 조장 |
-| 손요한 | PM 및 기획 | 검토 담당자 |
-| 김태규 | CRUD 연동 | 서기 |
-| 이진석 | 스타일링 및 QA | PPT 제작자 |
-| 손희주 | UI 및 레이아웃 | PPT 제작자 |
-| 김다연 | 발표 및 문서 | 발표자 |
+| 정수아 | AI·프론트엔드 연동 | 조장 |
+| 손요한 | PM | 발표자 |
+| 김태규 | 통합·예외 처리 | PPT 제작자 |
+| 이진석 | 백엔드 개발 (Controller·요청 검증) | PPT 제작자 |
+| 손희지 | 백엔드 개발 | 검토 담당자 |
+| 김다연 | 백엔드 개발 (Entity·Repository·Service) | 서기 |
 
 ## 9. Git 협업 방식
 
@@ -231,34 +197,35 @@ AI 서버는 별도 터미널에서 `node server/index.mjs`로 실행합니다.
 
 ※ API Key 및 기타 민감한 정보는 GitHub에 커밋하지 않습니다.
 
-## 10. 개발 진행 현황
+## 10. 도서 API와 입력 검증
 
-### 구현된 기능
-- [x] 프로젝트 초기 기획 및 설계
-- [x] React 및 Vite 프로젝트 구성
-- [x] json-server 기반 도서 CRUD 연동 코드
-- [x] 제목·저자 검색 및 장르 필터링
-- [x] 도서 즐겨찾기 기능
-- [x] 입력값 유효성 검사
-- [x] 도서 카드 뒤집기 UI
-- [x] OpenAI API 연동 코드
-- [x] AI 표지 이미지 생성 및 미리보기
-- [x] 동일 입력 조건의 이미지 캐시 재사용 기능
-- [x] Canvas 기반 최종 표지 합성 및 저장
-- [x] MUI 기반 UI 구현
-- [x] API Key 입력 UI 및 AI 서버 연동
-- [x] AI 이미지 크기 선택 UI 구현 (세로형·정사각형·가로형)
+| 기능 | 메서드와 경로 | 성공 응답 |
+| --- | --- | --- |
+| 전체 조회 | `GET /books` | `200 OK`, 도서 배열 |
+| 상세 조회 | `GET /books/{id}` | `200 OK`, 도서 객체 |
+| 등록 | `POST /books` | `201 Created`, 등록된 도서 객체 |
+| 부분 수정 | `PATCH /books/{id}` | `200 OK`, 수정된 도서 객체 |
+| 삭제 | `DELETE /books/{id}` | `204 No Content`, 빈 응답 본문 |
 
-### 최종 검토 및 보완 사항
-- [ ] CRUD 전체 통합 테스트 및 QA 검증
-- [ ] AI 표지 생성·저장·재조회 최종 검증
-- [ ] API Key 입력 UI 추가 및 연동 검토
-- [ ] 이미지 생성 옵션 선택 UI 검토
-- [ ] 기존 이미지 재사용 버튼 동작 검증
-- [ ] 도서 정보 수정 시 기존 표지 텍스트 동기화 검토
-- [ ] 긴 제목 및 표지 텍스트 디자인 검토
-- [ ] 전체 UI/UX 최종 검토
-- [ ] 최종 발표 자료 및 제출 산출물 점검
+- 현재 응답의 `id`는 숫자입니다. 등록 시 제목·저자·출판사·장르를 입력해야 하며 본문은 선택입니다. `createdAt`과 `updatedAt`은 백엔드에서 관리합니다.
+- 즐겨찾기와 표지 저장은 `PATCH /books/{id}`를 사용합니다. React는 Canvas로 합성한 이미지를 `coverImageUrl`에 담고, `coverPrompt`, `coverTagline`과 함께 저장합니다.
+- 잘못된 등록·수정 입력은 `400`, 존재하지 않는 도서를 조회·수정·삭제하는 요청은 `404`로 처리합니다. 전역 예외 처리 응답의 `message`에 오류 사유가 들어갑니다.
+- Express의 `POST /api/recommend-prompt`는 표지 문구를 추천하고, `POST /api/generate-cover`는 배경 이미지를 생성합니다. Spring Boot는 합성된 표지와 관련 필드를 도서 데이터에 저장합니다.
 
-※ 위 항목은 현재 확인된 코드와 작업 계획을 기준으로 정리했으며, 최종 QA 결과에 따라 변경될 수 있습니다.
+## 11. 트러블슈팅
+
+| 증상 | 확인 및 해결 |
+| --- | --- |
+| React에서 도서 API 요청이 실패함 | Spring Boot가 `8080`에서 실행 중인지 확인하고 React는 CORS에서 허용한 `http://localhost:5173`으로 접속합니다. |
+| 삭제 후 빈 응답을 읽는 과정에서 화면 오류가 발생함 | React 공통 요청 함수에서 `204` 응답의 JSON 파싱을 건너뜁니다. |
+| 없는 도서 요청이나 잘못된 수정값에서 `500`이 반환됨 | 전역 예외 처리에서 도서 없음은 `404`, 등록·수정 입력 검증 실패는 `400`으로 매핑했습니다. |
+| 서버를 재시작한 뒤 이전 도서 ID가 `404`를 반환함 | H2 데이터가 초기화됐으므로 테스트 도서를 다시 등록하고 응답의 새 ID로 확인합니다. |
+| 통합 실행 중 포트 충돌이 발생함 | 기존 실행을 종료하고 통합 실행이나 개별 실행 중 하나를 사용합니다. |
+
+## 12. 제출 전 확인
+
+- [ ] 도서 등록·수정·삭제 후 React 화면과 재조회 결과가 일치하는지 확인
+- [ ] 없는 도서의 `404`와 잘못된 수정값의 `400`을 최신 빌드에서 재검증
+- [ ] AI 표지 저장 후 새로고침하고 같은 도서에서 이미지와 문구가 유지되는지 확인
+
 
