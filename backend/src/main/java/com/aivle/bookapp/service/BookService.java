@@ -90,6 +90,7 @@ public class BookService {
         }
 
         checkCoverImageUrl(book.getCoverImageUrl());
+        checkCoverImageUrl(book.getCoverBackgroundUrl());
 
         // 도서 정보 및 표지 수정 여부
         boolean updated = false;
