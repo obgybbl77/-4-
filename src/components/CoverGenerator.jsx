@@ -243,6 +243,9 @@ function CoverGenerator({ book, onSave, onBack }) {
       await onSave(book.id, {
         coverPrompt: prompt.trim(),
         coverTagline: tagline.trim(),
+        // AI 배경 원본
+        coverBackgroundUrl: preview,
+        // 텍스트 합성 완료 이미지
         coverImageUrl: finalImageUrl,
         updatedAt: new Date().toISOString(),
       });

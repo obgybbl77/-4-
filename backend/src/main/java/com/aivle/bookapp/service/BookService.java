@@ -136,6 +136,11 @@ public class BookService {
             updated = true;
         }
 
+        // PATCH 요청에 배경 이미지가 포함된 경우 DB에 반영
+        if (book.getCoverBackgroundUrl() != null) {
+            existingBook.setCoverBackgroundUrl(book.getCoverBackgroundUrl());
+        }
+
         // 즐겨찾기 수정
         if (book.getLiked() != null) {
             existingBook.setLiked(book.getLiked());

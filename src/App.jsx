@@ -5,6 +5,7 @@ import BookList from './components/BookList';
 import BookDetail from './components/BookDetail';
 import BookForm from './components/BookForm';
 import CoverGenerator from './components/CoverGenerator';
+import {composeBookCover} from './utils/composeBookCover';
  
 const BOOKS_URL = import.meta.env.VITE_BOOKS_URL || 'http://localhost:8080/books';
  
@@ -97,27 +98,95 @@ function App() {
   };
  
   // 도서 수정 (PATCH)
-  const handleUpdateBook = async (id, formData) => {
-    const changed = {};
-    for (const key in formData) {
-      if (formData[key] !== (selectedBook[key] || '')) {
-        changed[key] = formData[key];
+const handleUpdateBook = async (id, formData) => {
+  // 1. 변경된 필드만 추출
+  const changed = {};
+
+  for (const key in formData) {
+    if (formData[key] !== (selectedBook[key] ?? '')) {
+      changed[key] = formData[key];
+    }
+  }
+
+  // 2. 변경 사항이 없으면 요청하지 않음
+  if (Object.keys(changed).length === 0) {
+    alert('바뀐 내용이 없어요.');
+    return;
+  }
+
+  try {
+    // 3. 표지에 표시되는 텍스트 필드
+    const coverTextFields = [
+      'title',
+      'author',
+      'publisher',
+      'coverTagline',
+    ];
+
+    // 4. 표지 텍스트 변경 여부 확인
+    const isCoverTextChanged = coverTextFields.some(
+      (field) => Object.hasOwn(changed, field)
+    );
+
+    // 5. 원본 배경 이미지 확인
+    const backgroundUrl =
+      selectedBook.coverBackgroundUrl;
+
+    // 6. 변경된 도서 정보로 자동 재합성
+    if (isCoverTextChanged && backgroundUrl) {
+      const updatedBookInfo = {
+        ...selectedBook,
+        ...changed,
+      };
+
+      changed.coverImageUrl = await composeBookCover(
+        backgroundUrl,
+        updatedBookInfo
+      );
+    }
+
+    // 7. 도서 정보와 최종 표지를 한 번에 저장
+    const updated = await request(
+      `${BOOKS_URL}/${id}`,
+      'PATCH',
+      {
+        ...changed,
+        updatedAt: new Date().toISOString(),
       }
-    }
-    if (Object.keys(changed).length === 0) {
-      alert('바뀐 내용이 없어요.');
-      return;
-    }
-    try {
-      const updated = await request(`${BOOKS_URL}/${id}`, 'PATCH', changed);
-      setBooks(books.map((b) => (b.id === id ? updated : b)));
-      showMessage('도서가 수정되었어요.', 'success');
-      goList();
-    } catch (err) {
-      console.error(err);
-      showMessage(err.message, 'error');
-    }
-  };
+    );
+
+    // 8. React 상태 갱신
+    setBooks((prev) =>
+      prev.map((book) =>
+        String(book.id) === String(id)
+          ? updated
+          : book
+      )
+    );
+
+    setSelectedBook(updated);
+
+    showMessage(
+      isCoverTextChanged && backgroundUrl
+        ? '도서 정보와 표지가 함께 수정되었어요.'
+        : isCoverTextChanged && selectedBook.coverImageUrl
+          ? '도서 정보는 수정됐지만 표지 원본이 없어 표지를 갱신하지 못했어요.'
+          : '도서가 수정되었어요.',
+      'success'
+    );
+
+    goList();
+
+  } catch (err) {
+    console.error(err);
+
+    showMessage(
+      '도서 수정에 실패했어요.',
+      'error'
+    );
+  }
+};
+
  
   // 도서 삭제 (DELETE)
   const handleDeleteBook = async (id) => {
