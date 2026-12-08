@@ -40,24 +40,26 @@ function App() {
     setMessage({ text, type });
     setTimeout(() => setMessage({ text: '', type: '' }), 2000);
   };
- 
-  
-  useEffect(() => {
-    async function loadBooks() {
-      try {
-        const data = await request(BOOKS_URL);
-        setBooks(data);
-      } catch (err) {
-        console.error(err);
-        setError('도서를 불러오지 못했어요.');
-      } finally {
-        setLoading(false);
-      }
+
+
+  // 서버에서 도서 목록 불러오기 (처음 켤 때 + 목록으로 돌아올 때)
+  async function loadBooks() {
+    try {
+      const data = await request(BOOKS_URL);
+      setBooks(data);
+    } catch (err) {
+      console.error(err);
+      setError('도서를 불러오지 못했어요.');
+    } finally {
+      setLoading(false);
     }
+  }
+
+  useEffect(() => {
     loadBooks();
   }, []);
- 
-    useEffect(() => {
+
+  useEffect(() => {
     if (selectedId === null) return;
     async function loadBook() {
       try {
@@ -65,18 +67,20 @@ function App() {
         setSelectedBook(data);
       } catch (err) {
         console.error(err);
-        alert('도서 상세 정보를 불러오지 못했어요.');
+        showMessage(err.message, 'error'); // 서버 메시지: "도서를 찾을 수 없습니다. id=…"
+        goList();                          // 빈 화면 대신 목록으로 돌아가기
       }
     }
     loadBook();
   }, [selectedId]);
- 
+
   // 화면 이동 함수
   const goList = () => {
     setPage('list');
     setSelectedId(null);
     setSelectedBook(null);
     setListKey(listKey + 1); // 검색어 · 장르 · 즐겨찾기 필터 초기화
+    loadBooks();             // 서버 최신 목록 다시 받기
   };
   const goDetail = (id) => { setSelectedId(id); setPage('detail'); };
   const goCreate = () => setPage('create');
