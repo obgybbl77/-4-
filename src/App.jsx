@@ -180,8 +180,7 @@ const handleUpdateBook = async (id, formData) => {
   } catch (err) {
     console.error(err);
 
-    showMessage(
-      '도서 수정에 실패했어요.',
+    showMessage(err.message,
       'error'
     );
   }
