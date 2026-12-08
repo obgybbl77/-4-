@@ -32,6 +32,7 @@ public class BookService {
     // 도서 등록
     @Transactional
     public Book create(Book book) {
+        checkCoverImageUrl(book.getCoverImageUrl());
 
         // ID는 서버에서 자동 생성
         book.setId(null);
@@ -88,10 +89,7 @@ public class BookService {
 
         }
 
-
-
-
-
+        checkCoverImageUrl(book.getCoverImageUrl());
 
         // 도서 정보 및 표지 수정 여부
         boolean updated = false;
@@ -168,6 +166,13 @@ public class BookService {
             throw new IllegalArgumentException((emptyMag));
         }else if (value.length()>max){
             throw new IllegalArgumentException(maxMsg);
+        }
+    }
+
+    private void checkCoverImageUrl(String url) {
+        if (url == null || url.isEmpty()) return;
+        if (!url.startsWith("data:image/") && !url.startsWith("http://") && !url.startsWith("https://")) {
+            throw new IllegalArgumentException("표지 이미지 형식이 올바르지 않습니다.");
         }
     }
 
