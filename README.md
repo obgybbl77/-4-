@@ -12,6 +12,7 @@
 
 ### 2-1. 도서 관리
 - 도서 등록·조회·수정·삭제 (CRUD)
+- 삭제한 도서를 휴지통에서 확인하고 복원하거나 영구 삭제
 - 제목 및 저자 검색
 - 장르별 필터링
 - 즐겨찾기 등록 및 즐겨찾기 도서만 보기
@@ -27,6 +28,7 @@
 - 동일 입력 조건의 캐시 이미지 재사용
 - Canvas API로 제목·저자·출판사·소개 문구 합성
 - 최종 표지 저장 및 도서 화면 반영
+- 원본 배경이 저장된 도서의 제목·저자·출판사·한 줄 소개를 수정하면 표지 자동 갱신
 
 ※ 새로운 AI 이미지 생성 시 API 이용 요금이 발생할 수 있습니다.
 
@@ -40,7 +42,7 @@
 
 ### 3-2. 도서 상세
 
-도서의 표지 및 상세 정보를 확인하고 수정, 삭제, AI 표지 생성 기능으로 이동할 수 있습니다.
+도서의 표지와 상세 정보를 보고 수정하거나 AI 표지를 만들 수 있습니다. **삭제**를 누르면 도서가 휴지통으로 이동합니다.
 
 ![도서 상세 화면](docs/images/02-book-detail.png)
 
@@ -63,6 +65,10 @@ OpenAI API Key와 이미지 크기를 설정하고,
 생성된 배경 이미지에 도서 제목, 저자, 출판사, 한 줄 소개를 합성하여 최종 표지를 저장합니다.
 
 ![최종 표지 저장 결과](docs/images/05-cover-result.png)
+
+### 3-6. 휴지통
+
+도서 목록의 **휴지통** 버튼을 눌러 삭제한 도서를 확인합니다. **복원**을 누르면 도서 정보와 표지가 목록으로 돌아오고, 도서에는 새 ID가 발급됩니다. **영구삭제**를 누르면 해당 항목이 휴지통에서 제거됩니다.
 
 ## 4. 기술 스택
 
@@ -119,8 +125,9 @@ npm.cmd run dev:all
 
 macOS·Linux에서는 루트에서 `npm run dev`와 `npm run dev:ai`를 각각 실행하고, 백엔드 터미널에서 `cd backend` 후 `bash ./gradlew bootRun`을 실행합니다.
 
-브라우저에서 React 주소를 열어 서비스를 사용합니다. 도서 API 주소에서 도서 목록 JSON이나 `[]`가 보이면 Spring Boot가 응답하는 상태입니다. H2 콘솔은 [http://localhost:8080/h2-console](http://localhost:8080/h2-console)이며 JDBC URL은 `jdbc:h2:mem:bookdb`입니다. 로그인 설정은 [application.yaml](backend/src/main/resources/application.yaml)에서 확인할 수 있습니다. H2는 메모리 DB이므로 백엔드 재시작 시 테스트 데이터가 초기화됩니다.
+브라우저에서 React 주소를 열어 서비스를 사용합니다. 도서 API 주소에서 도서 목록 JSON이나 `[]`가 보이면 Spring Boot가 응답하는 상태입니다. H2 콘솔은 [http://localhost:8080/h2-console](http://localhost:8080/h2-console)이며 JDBC URL은 `jdbc:h2:mem:bookdb`입니다. 로그인 설정은 [application.yaml](backend/src/main/resources/application.yaml)에서 확인할 수 있습니다. H2는 메모리 DB이므로 백엔드 재시작 시 도서와 휴지통 데이터가 초기화됩니다.
 
+Spring Boot가 허용하는 React 주소는 `application.yaml`의 `app.cors.allowed-origins`에서 변경할 수 있습니다. 기본값은 `http://localhost:5173`입니다.
 
 ## 6. AI 표지 생성 사용 방법
 
@@ -134,17 +141,21 @@ macOS·Linux에서는 루트에서 `npm run dev`와 `npm run dev:ai`를 각각 �
 5. 추천된 프롬프트와 한 줄 소개를 확인하고 수정합니다.
 6. **새 AI 이미지 생성** 버튼을 클릭합니다.
 7. 생성된 배경 이미지를 미리 확인합니다.
-8. **이 표지 저장** 버튼을 클릭하면 제목·저자 등이 이미지에 합성됩니다.
+8. **이 표지 저장** 버튼을 클릭하면 제목·저자·출판사·한 줄 소개가 합성됩니다. 원본 배경도 함께 저장됩니다.
 9. 도서 목록 및 상세 화면에서 저장된 표지를 확인합니다.
 
 이미지 생성에는 GPT Image 2 모델을 사용하며,
 새 이미지 생성 시 API 이용 요금이 발생할 수 있습니다.
 
+### 6-1. 기존 표지의 문구 수정
+
+원본 배경이 저장된 도서에서 제목·저자·출판사·한 줄 소개 중 하나를 수정하면, React가 Canvas로 표지를 다시 합성해 도서 정보와 함께 저장합니다. 이때 AI 생성 요청은 발생하지 않습니다. 최종 표지만 저장된 도서는 도서 정보가 수정되고 표지를 갱신할 원본이 없다는 안내가 표시됩니다.
+
 ## 7. 프로젝트 구조
 
 ```text
 프로젝트/
-├── backend/                  # Spring Boot 도서 API와 H2 설정
+├── backend/                    # Spring Boot 도서·휴지통 API와 H2 설정
 ├── docs/
 │   └── images/                 # README 주요 화면
 ├── public/                     # 정적 리소스
@@ -158,7 +169,8 @@ macOS·Linux에서는 루트에서 `npm run dev`와 `npm run dev:ai`를 각각 �
 │   │   ├── BookForm.jsx
 │   │   ├── BookList.jsx
 │   │   ├── CoverGenerator.jsx
-│   │   └── Header.jsx
+│   │   ├── Header.jsx
+│   │   └── TrashList.jsx
 │   ├── utils/
 │   │   ├── composeBookCover.js
 │   │   └── coverStyle.js
@@ -197,7 +209,9 @@ macOS·Linux에서는 루트에서 `npm run dev`와 `npm run dev:ai`를 각각 �
 
 ※ API Key 및 기타 민감한 정보는 GitHub에 커밋하지 않습니다.
 
-## 10. 도서 API와 입력 검증
+## 10. 도서·휴지통 API
+
+### 10-1. 도서 API
 
 | 기능 | 메서드와 경로 | 성공 응답 |
 | --- | --- | --- |
@@ -205,27 +219,48 @@ macOS·Linux에서는 루트에서 `npm run dev`와 `npm run dev:ai`를 각각 �
 | 상세 조회 | `GET /books/{id}` | `200 OK`, 도서 객체 |
 | 등록 | `POST /books` | `201 Created`, 등록된 도서 객체 |
 | 부분 수정 | `PATCH /books/{id}` | `200 OK`, 수정된 도서 객체 |
-| 삭제 | `DELETE /books/{id}` | `204 No Content`, 빈 응답 본문 |
+| 직접 삭제 | `DELETE /books/{id}` | `204 No Content`, 빈 응답 본문 |
 
 - 현재 응답의 `id`는 숫자입니다. 등록 시 제목·저자·출판사·장르를 입력해야 하며 본문은 선택입니다. `createdAt`과 `updatedAt`은 백엔드에서 관리합니다.
-- 즐겨찾기와 표지 저장은 `PATCH /books/{id}`를 사용합니다. React는 Canvas로 합성한 이미지를 `coverImageUrl`에 담고, `coverPrompt`, `coverTagline`과 함께 저장합니다.
-- 잘못된 등록·수정 입력은 `400`, 존재하지 않는 도서를 조회·수정·삭제하는 요청은 `404`로 처리합니다. 전역 예외 처리 응답의 `message`에 오류 사유가 들어갑니다.
+- 즐겨찾기와 표지 저장은 `PATCH /books/{id}`를 사용합니다. AI 표지를 저장할 때는 합성 이미지(`coverImageUrl`), 원본 배경(`coverBackgroundUrl`), 프롬프트(`coverPrompt`), 한 줄 소개(`coverTagline`)를 함께 보냅니다.
 - Express의 `POST /api/recommend-prompt`는 표지 문구를 추천하고, `POST /api/generate-cover`는 배경 이미지를 생성합니다. Spring Boot는 합성된 표지와 관련 필드를 도서 데이터에 저장합니다.
+
+### 10-2. 휴지통 API
+
+| 기능 | 메서드와 경로 | 성공 응답 |
+| --- | --- | --- |
+| 휴지통 목록 | `GET /trash` | `200 OK`, 삭제 시각이 최신인 항목부터 반환 |
+| 휴지통 이동 | `POST /trash/books/{bookId}` | `201 Created`, 휴지통 항목 |
+| 도서 복원 | `POST /trash/{id}/restore` | `201 Created`, 새 ID가 발급된 도서 객체 |
+| 영구 삭제 | `DELETE /trash/{id}` | `204 No Content`, 빈 응답 본문 |
+
+React의 **삭제** 버튼은 휴지통 이동 API를 호출합니다. 이동할 때는 도서 ID인 `bookId`를 쓰고, 복원과 영구 삭제에는 휴지통 항목의 `id`를 사용합니다.
+
+### 10-3. 트랜잭션과 예외 처리
+
+[BookService](backend/src/main/java/com/aivle/bookapp/service/BookService.java)는 도서 등록·수정·삭제에 `@Transactional`을, 목록·상세 조회에 `@Transactional(readOnly = true)`를 적용합니다. [TrashService](backend/src/main/java/com/aivle/bookapp/service/TrashService.java)는 도서를 휴지통으로 이동하거나 복원할 때 두 테이블의 변경을 하나의 트랜잭션으로 처리합니다.
+
+존재하지 않는 도서를 상세 조회하면 `BookNotFoundException`이 발생합니다. [GlobalExceptionHandler](backend/src/main/java/com/aivle/bookapp/exception/GlobalExceptionHandler.java)는 `@RestControllerAdvice`로 예외를 모아 처리하고, 응답에 `status`, `message`, `timestamp`를 담습니다. 잘못된 입력·JSON·ID 형식은 `400`, 없는 도서·휴지통 항목·경로는 `404`, 지원하지 않는 요청 메서드는 `405`, 지원하지 않는 요청 본문 형식은 `415`를 반환합니다.
 
 ## 11. 트러블슈팅
 
 | 증상 | 확인 및 해결 |
 | --- | --- |
-| React에서 도서 API 요청이 실패함 | Spring Boot가 `8080`에서 실행 중인지 확인하고 React는 CORS에서 허용한 `http://localhost:5173`으로 접속합니다. |
-| 삭제 후 빈 응답을 읽는 과정에서 화면 오류가 발생함 | React 공통 요청 함수에서 `204` 응답의 JSON 파싱을 건너뜁니다. |
+| React에서 도서 API 요청이 실패함 | Spring Boot가 `8080`에서 실행 중인지 확인하고 React 주소를 `app.cors.allowed-origins` 설정과 맞춥니다. |
+| 영구 삭제 후 빈 응답을 읽는 과정에서 화면 오류가 발생함 | React 공통 요청 함수에서 `204` 응답의 JSON 파싱을 건너뜁니다. |
 | 없는 도서 요청이나 잘못된 수정값에서 `500`이 반환됨 | 전역 예외 처리에서 도서 없음은 `404`, 등록·수정 입력 검증 실패는 `400`으로 매핑했습니다. |
 | 서버를 재시작한 뒤 이전 도서 ID가 `404`를 반환함 | H2 데이터가 초기화됐으므로 테스트 도서를 다시 등록하고 응답의 새 ID로 확인합니다. |
 | 통합 실행 중 포트 충돌이 발생함 | 기존 실행을 종료하고 통합 실행이나 개별 실행 중 하나를 사용합니다. |
+| 없는 도서의 상세 조회가 실패함 | React가 서버 오류 메시지를 표시한 뒤 목록으로 돌아가 서버의 최신 목록을 조회합니다. |
+| 표지 주소를 저장할 때 `400`이 반환됨 | 값이 비어 있지 않으면 `data:image/`, `http://`, `https://` 중 하나로 시작해야 합니다. `coverImageUrl`은 등록·수정, `coverBackgroundUrl`은 수정 시 검사합니다. |
 
 ## 12. 제출 전 확인
 
-- [ ] 도서 등록·수정·삭제 후 React 화면과 재조회 결과가 일치하는지 확인
-- [ ] 없는 도서의 `404`와 잘못된 수정값의 `400`을 최신 빌드에서 재검증
+- [ ] 도서 등록·수정 후 React 화면과 재조회 결과가 일치하는지 확인
+- [ ] Postman에서 없는 도서의 `404`와 잘못된 수정값의 `400`을 확인하고, React에서도 조회 실패 시 오류 메시지와 목록 복귀를 확인
 - [ ] AI 표지 저장 후 새로고침하고 같은 도서에서 이미지와 문구가 유지되는지 확인
+- [ ] 원본 배경이 있는 도서의 제목을 수정하고, 새로고침 후 표지에도 새 제목이 보이는지 확인
+- [ ] 도서 삭제로 휴지통에 이동한 뒤 복원하고, 다시 이동해 영구 삭제되는지 확인
+
 
 
