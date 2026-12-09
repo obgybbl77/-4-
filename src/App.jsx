@@ -6,6 +6,7 @@ import BookDetail from './components/BookDetail';
 import BookForm from './components/BookForm';
 import CoverGenerator from './components/CoverGenerator';
 import TrashList from './components/TrashList';
+import BookShelf from './components/BookShelf';
 import {composeBookCover} from './utils/composeBookCover';
  
 const BOOKS_URL = import.meta.env.VITE_BOOKS_URL || 'http://localhost:8080/books';
@@ -38,6 +39,7 @@ function App() {
   const [message, setMessage] = useState({ text: '', type: '' });
   const [listKey, setListKey] = useState(0);
   const [trashBooks, setTrashBooks] = useState([]);
+  const [viewMode, setViewMode] = useState('list');
  
   const showMessage = (text, type) => {
     setMessage({ text, type });
@@ -290,12 +292,20 @@ const handleUpdateBook = async (id, formData) => {
     return (
       <>
         {page === 'list' && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+            <div className="view-toggle">
+              <button className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>목록 보기</button>
+              <button className={viewMode === 'shelf' ? 'active' : ''} onClick={() => setViewMode('shelf')}>📚 책장 보기</button>
+            </div>
             <button onClick={goTrash}>🗑 휴지통</button>
           </div>
         )}
  
-        {page === 'list' && (
+        {page === 'list' && viewMode === 'shelf' && (
+          <BookShelf books={books} onSelect={goDetail} />
+        )}
+ 
+        {page === 'list' && viewMode === 'list' && (
           <BookList key={listKey} books={books} onSelect={goDetail} onCreate={goCreate} onToggleLike={handleToggleLike} />
         )}
  
