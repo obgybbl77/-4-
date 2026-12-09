@@ -292,19 +292,16 @@ const handleUpdateBook = async (id, formData) => {
     return (
       <>
         {page === 'list' && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-            <div className="view-toggle">
-              <button className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>목록 보기</button>
-              <button className={viewMode === 'shelf' ? 'active' : ''} onClick={() => setViewMode('shelf')}>📚 책장 보기</button>
-            </div>
-            <button onClick={goTrash}>🗑 휴지통</button>
+          <div className="view-toggle" style={{ marginBottom: 8 }}>
+            <button className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>목록 보기</button>
+            <button className={viewMode === 'shelf' ? 'active' : ''} onClick={() => setViewMode('shelf')}>📚 책장 보기</button>
           </div>
         )}
- 
+
         {page === 'list' && viewMode === 'shelf' && (
           <BookShelf books={books} onSelect={goDetail} />
         )}
- 
+
         {page === 'list' && viewMode === 'list' && (
           <BookList key={listKey} books={books} onSelect={goDetail} onCreate={goCreate} onToggleLike={handleToggleLike} />
         )}
@@ -358,7 +355,7 @@ const handleUpdateBook = async (id, formData) => {
  
   return (
     <>
-      <Header onCreate={goCreate} onList={goList} />
+      <Header onCreate={goCreate} onList={goList}  onTrash={goTrash} />
       {message.text && (
         <p className={`message ${message.type}`}>{message.text}</p>
       )}
