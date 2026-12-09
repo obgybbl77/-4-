@@ -289,12 +289,7 @@ const handleUpdateBook = async (id, formData) => {
     // 3. 정상 호출 — 기존 화면
     return (
       <>
-        {page === 'list' && (
-          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-            <button onClick={goTrash}>🗑 휴지통</button>
-          </div>
-        )}
- 
+
         {page === 'list' && (
           <BookList key={listKey} books={books} onSelect={goDetail} onCreate={goCreate} onToggleLike={handleToggleLike} />
         )}
@@ -348,7 +343,7 @@ const handleUpdateBook = async (id, formData) => {
  
   return (
     <>
-      <Header onCreate={goCreate} onList={goList} />
+      <Header onCreate={goCreate} onList={goList}  onTrash={goTrash} />
       {message.text && (
         <p className={`message ${message.type}`}>{message.text}</p>
       )}

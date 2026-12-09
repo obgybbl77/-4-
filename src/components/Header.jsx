@@ -6,7 +6,7 @@ const SPINES = [
     [26, 136, '#b597d1'], [34, 92, '#5e3270'], [20, 126, '#ceb8e2'],
 ];
 
-function Header({onCreate, onList}){
+function Header({onCreate, onList, onTrash}){
     return(
         <Box sx={{ mb: 3 }}>
             {/* 커버 배너 */}
@@ -50,11 +50,18 @@ function Header({onCreate, onList}){
                             책을 등록하고 AI로 나만의 표지를 만들어 보세요.
                         </Typography>
                     </Box>
-                    <Button onClick={onCreate} variant='contained'
-                            sx={{ height: 44, px: 2.5, borderRadius: '10px', bgcolor: '#874f99', fontWeight: 700, boxShadow: 'none',
-                                '&:hover': { bgcolor: '#5e3270' } }}>
-                        + 도서 등록
-                    </Button>
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Button onClick={onTrash} variant='outlined'
+                                sx={{ height: 44, px: 2, borderRadius: '10px', borderColor: '#ceb8e2', color: '#5e3270', fontWeight: 700,
+                                    '&:hover': { borderColor: '#874f99', bgcolor: '#f4eefa' } }}>
+                            🗑 휴지통
+                        </Button>
+                        <Button onClick={onCreate} variant='contained'
+                                sx={{ height: 44, px: 2.5, borderRadius: '10px', bgcolor: '#874f99', fontWeight: 700, boxShadow: 'none',
+                                    '&:hover': { bgcolor: '#5e3270' } }}>
+                            + 도서 등록
+                        </Button>
+                    </Box>
                 </Box>
             </Box>
         </Box>
