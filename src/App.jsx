@@ -6,6 +6,7 @@ import BookDetail from './components/BookDetail';
 import BookForm from './components/BookForm';
 import CoverGenerator from './components/CoverGenerator';
 import TrashList from './components/TrashList';
+import BookShelf from './components/BookShelf';
 import {composeBookCover} from './utils/composeBookCover';
  
 const BOOKS_URL = import.meta.env.VITE_BOOKS_URL || 'http://localhost:8080/books';
@@ -38,6 +39,7 @@ function App() {
   const [message, setMessage] = useState({ text: '', type: '' });
   const [listKey, setListKey] = useState(0);
   const [trashBooks, setTrashBooks] = useState([]);
+  const [viewMode, setViewMode] = useState('list');
  
   const showMessage = (text, type) => {
     setMessage({ text, type });
@@ -289,8 +291,18 @@ const handleUpdateBook = async (id, formData) => {
     // 3. 정상 호출 — 기존 화면
     return (
       <>
-
         {page === 'list' && (
+          <div className="view-toggle" style={{ marginBottom: 8 }}>
+            <button className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>목록 보기</button>
+            <button className={viewMode === 'shelf' ? 'active' : ''} onClick={() => setViewMode('shelf')}>📚 책장 보기</button>
+          </div>
+        )}
+
+        {page === 'list' && viewMode === 'shelf' && (
+          <BookShelf books={books} onSelect={goDetail} />
+        )}
+
+        {page === 'list' && viewMode === 'list' && (
           <BookList key={listKey} books={books} onSelect={goDetail} onCreate={goCreate} onToggleLike={handleToggleLike} />
         )}
  
