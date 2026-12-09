@@ -58,6 +58,10 @@ public class Book {
     @Column(columnDefinition = "TEXT")
     private String coverImageUrl;
 
+    // AI가 생성한 글자 없는 배경 이미지를 별도로 보존
+    @Column(columnDefinition = "TEXT")
+    private String coverBackgroundUrl;
+
     // 등록 기본값 false는 Service에서 처리
     private Boolean liked;
 
